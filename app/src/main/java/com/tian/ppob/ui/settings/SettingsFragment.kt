@@ -6,12 +6,19 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.viewModels
 import androidx.lifecycle.ViewModelProvider
+import com.tian.ppob.data.db.entities.ShoppingItem
+import com.tian.ppob.data.viewModel.ShoppingViewModel
 import com.tian.ppob.databinding.FragmentSettingsBinding
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class SettingsFragment : Fragment() {
 
     private var _binding: FragmentSettingsBinding? = null
+
+    val viewModel : ShoppingViewModel by viewModels()
 
     // This property is only valid between onCreateView and
     // onDestroyView.
@@ -33,6 +40,17 @@ class SettingsFragment : Fragment() {
             textView.text = it
         }
         return root
+    }
+
+
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+
+        val item = ShoppingItem(
+            "qwe",
+            12
+        )
+        viewModel.viewModelUpsert(item)
     }
 
     override fun onDestroyView() {

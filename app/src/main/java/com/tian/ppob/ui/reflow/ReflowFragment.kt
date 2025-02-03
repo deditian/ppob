@@ -8,7 +8,9 @@ import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import com.tian.ppob.databinding.FragmentReflowBinding
+import dagger.hilt.android.AndroidEntryPoint
 
+@AndroidEntryPoint
 class ReflowFragment : Fragment() {
 
     private var _binding: FragmentReflowBinding? = null
