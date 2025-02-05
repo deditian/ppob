@@ -22,4 +22,14 @@
     <string name="image_view_item_transform_content_description">Represents an image view in the
         item
     </string>
+    <string name="product_name">Nama Produk</string>
+    <string name="phone_number">Nomor Telepon</string>
+    <string name="address">Alamat</string>
+    <string name="price">Harga</string>
+    <string name="quantity">Quantity</string>
+    <string name="pick_picture">Pick Picture</string>
+    <string name="add_product">Tambah Produk</string>
+    <string name="or">atau</string>
+    <string name="bulk">Tambah Produk dari Excel</string>
+    <string name="description">Deskripsi produk anda</string>
 </resources>

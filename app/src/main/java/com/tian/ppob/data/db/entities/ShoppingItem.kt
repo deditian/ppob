@@ -12,8 +12,16 @@ data class ShoppingItem(
     val name : String ,
 
     @ColumnInfo(name = "item_quantity")
-    var quantity : Int
+    var quantity : Int,
 
+    @ColumnInfo(name = "price")
+    val price : Double,
+
+    @ColumnInfo(name = "image")
+    val image : String,
+
+    @ColumnInfo(name = "description")
+    val description : String,
 ){
     @PrimaryKey(autoGenerate = true)
     var id: Int? =null

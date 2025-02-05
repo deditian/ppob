@@ -14,15 +14,17 @@ import javax.inject.Inject
 class ShoppingViewModel @Inject constructor(
     private val repository: ShoppingRepository
 ):ViewModel() {
-    fun viewModelUpsert(item: ShoppingItem){
+    fun insert(item: ShoppingItem){
         viewModelScope.launch {
             repository.upsert(item)
         }
     }
-    fun viewModelDelete(item: ShoppingItem) = CoroutineScope(Dispatchers.IO).launch {
+    fun delete(item: ShoppingItem) = CoroutineScope(Dispatchers.IO).launch {
         repository.delete(item)
     }
     fun getAllShoppingItem() = repository.getAllShoppingItem()
+
+    fun getByNameProduct(nameProduct:String) = repository.getByNameProduct(nameProduct)
 
 
 }

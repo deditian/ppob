@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+
+    <color name="primary_active">#045AA0</color>
+    <color name="primary_inactive">#05305A</color>
+
+
     <color name="purple_200">#FFBB86FC</color>
     <color name="purple_500">#FF6200EE</color>
     <color name="purple_700">#FF3700B3</color>
@@ -7,4 +12,18 @@
     <color name="teal_700">#FF018786</color>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+
+
+    <color name="error_active">#FF1F3C</color>
+    <color name="error_inactive">#FFEBED</color>
+
+    <color name="success_active">#00BD12</color>
+    <color name="success_inactive">#D6FFDA</color>
+
+
+    <color name="light_100">#FFFFFF</color>
+    <color name="light_80">#FCFCFC</color>
+    <color name="light_60">#F1F1FA</color>
+    <color name="light_40">#E3E5E5</color>
+    <color name="light_20">#91919F</color>
 </resources>

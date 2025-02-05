@@ -46,11 +46,11 @@ class SettingsFragment : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
 
-        val item = ShoppingItem(
-            "qwe",
-            12
-        )
-        viewModel.viewModelUpsert(item)
+//        val item = ShoppingItem(
+//            "qwe",
+//            12
+//        )
+//        viewModel.viewModelUpsert(item)
     }
 
     override fun onDestroyView() {
