@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto">
+
+    <PreferenceCategory
+        android:title="Merchant"
+        app:iconSpaceReserved="false">
+
+        <Preference
+            app:key="add_merchant"
+            app:iconSpaceReserved="false"
+            app:title="Tambah Merchant"
+            app:summary="Tambah Identitas Merchant Anda"/>
+
+        <Preference
+            app:key="edit_merchant"
+            app:iconSpaceReserved="false"
+            app:title="Ubah Merchant"
+            app:summary="Edit Identitas Merchant Anda"/>
+
+        <Preference
+            app:key="add_category"
+            app:iconSpaceReserved="false"
+            app:title="Tambah Category"
+            app:summary="Tambah Category Anda Sebelum Menambah Produk"/>
+
+        <Preference
+            app:key="add_produk"
+            app:iconSpaceReserved="false"
+            app:title="Tambah Produk"
+            app:summary="Tambah Produk Anda"/>
+
+        <SwitchPreferenceCompat
+            app:key="my_switch_key"
+            app:iconSpaceReserved="false"
+            app:title="my_switch_key"
+            app:summary="my_switch_key"/>
+
+
+    </PreferenceCategory>
+
+</PreferenceScreen>
