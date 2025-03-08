@@ -7,6 +7,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.fragment.app.Fragment
+import androidx.lifecycle.lifecycleScope
 import androidx.viewbinding.ViewBinding
 
 
@@ -24,6 +25,9 @@ abstract class BaseFragment<VBinding : ViewBinding> : Fragment() {
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         initView()
+        lifecycleScope.launchWhenStarted {
+            onPostCreate()
+        }
     }
 
     override fun onCreateView(
@@ -38,4 +42,5 @@ abstract class BaseFragment<VBinding : ViewBinding> : Fragment() {
     open fun handleActionLink(uri: Uri) {}
 
     abstract fun initView()
+    abstract fun onPostCreate()
 }
