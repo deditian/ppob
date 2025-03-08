@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
@@ -48,11 +49,15 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
 
     val newPhotoPiker = registerForActivityResult(ActivityResultContracts.GetContent()){ uri ->
-        binding.imgPictureProduct.setImageURI(uri)
+        uri?.let {
+            binding.imgPictureProduct.setImageURI(uri)
 
-        val inputStream = context?.contentResolver?.openInputStream(uri!!)
-        val image = BitmapFactory.decodeStream(inputStream)
-        imageBase64 = ImageHelper.encodeImage(image)
+            val inputStream = context?.contentResolver?.openInputStream(uri)
+            val image = BitmapFactory.decodeStream(inputStream)
+            imageBase64 = ImageHelper.encodeImage(image)
+        } ?: run {
+
+         }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -65,25 +70,18 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
 
         binding.tvAdd.setOnClickListener {
-
             val name = binding.tiProductName.editText?.text?.trim().toString()
             val price = binding.tiPrice.editText?.text?.trim().toString().toDouble()
             val qty = binding.tiQty.editText?.text?.trim().toString().toInt()
             val description = binding.tiDescription.editText?.text?.trim().toString()
-
-
-
             val item = ShoppingItem(name = name, price = price, image = imageBase64!!, description = description, quantity = qty)
-            Log.e("TAG", "onViewCreated:item ShoppingItem $item", )
             onCallback?.addShopping(item)
             dismiss()
         }
 
         binding.close.setOnClickListener { dismiss() }
 
-        binding.btnBulkAdd.setOnClickListener {
-
-        }
+        binding.btnBulkAdd.setOnClickListener { }
 
 
 
@@ -97,7 +95,6 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
         dialog?.let { dialog ->
             val bottomSheet = dialog.findViewById<View>(com.google.android.material.R.id.design_bottom_sheet)
             bottomSheet?.layoutParams?.height = ViewGroup.LayoutParams.MATCH_PARENT
-
             val behavior = BottomSheetBehavior.from(bottomSheet!!)
             behavior.state = BottomSheetBehavior.STATE_EXPANDED
             behavior.isDraggable = false // Matikan swipe jika perlu fullscreen tanpa geser

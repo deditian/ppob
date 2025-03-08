@@ -12,6 +12,9 @@ interface ShoppingDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsert(item: ShoppingItem)
 
+    @Query("SELECT * FROM shopping_items e where e.item_name = :nameProduct LIMIT 1")
+    suspend fun checkInsertName(nameProduct : String): ShoppingItem
+
     @Delete
     suspend fun delete(item: ShoppingItem)
 
