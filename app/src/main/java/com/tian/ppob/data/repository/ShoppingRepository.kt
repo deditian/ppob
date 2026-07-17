@@ -1,9 +1,16 @@
 package com.tian.ppob.data.repository
 
+import android.content.res.loader.ResourcesLoader
+import androidx.lifecycle.LiveData
+import androidx.lifecycle.MediatorLiveData
 import com.tian.ppob.data.db.ShoppingDao
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.model.Resource
 import com.tian.ppob.model.dataResource
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import org.apache.commons.collections4.ListValuedMap
 import javax.inject.Inject
 
 
@@ -11,20 +18,43 @@ class ShoppingRepository @Inject constructor(
     private val shoppingDao : ShoppingDao
 ) {
 
-    suspend fun upsert(item: ShoppingItem) : Resource<Unit> {
-       return dataResource {
-           shoppingDao.upsert(item)
-       }
+     fun upsert(item: ShoppingItem) : LiveData<Resource<ShoppingItem>> {
+         val data = MediatorLiveData<Resource<ShoppingItem>>()
+         data.value = Resource.Loading
+
+         CoroutineScope(Dispatchers.IO).launch {
+             try {
+                 shoppingDao.upsert(item)
+                 launch(Dispatchers.Main) { data.postValue(Resource.Success(item))}
+             } catch (e: Exception) {
+                 data.postValue(Resource.Error(e.message ?: "Error inserting item"))
+             }
+         }
+
+         return data
     }
 
-
-    suspend fun checkInsertName(nameProduct: String) : ShoppingItem {
-        return   shoppingDao.checkInsertName(nameProduct)
+    fun checkInsertName(nameProduct: String) : LiveData<Resource<ShoppingItem>> {
+        val data = MediatorLiveData<Resource<ShoppingItem>>()
+        data.value = Resource.Loading
+        val source =  shoppingDao.checkInsertName(nameProduct)
+        data.addSource(source) {
+            data.value = Resource.Success(it)
+        }
+        return  data
     }
 
     suspend fun delete(item: ShoppingItem) = shoppingDao.delete(item)
 
-    fun getAllShoppingItem() = shoppingDao.getAllShoppingItem()
+    fun getAllShoppingItem() : LiveData<Resource<List<ShoppingItem>>> {
+        val data = MediatorLiveData<Resource<List<ShoppingItem>>>()
+        data.value = Resource.Loading
+        val source = shoppingDao.getAllShoppingItem()
+        data.addSource(source) { shoppingItems ->
+            data.value = Resource.Success(shoppingItems)
+        }
+        return  data
+    }
 
     fun getByNameProduct(nameProduct: String) : Resource<String> {
         return dataResource {  shoppingDao.getByNameProduct(nameProduct)

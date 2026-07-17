@@ -8,12 +8,15 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.FragmentManager
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
+import com.tian.ppob.R
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.databinding.DialogAddShoppingItemBinding
 import com.tian.ppob.utils.ImageHelper
+import com.tian.ppob.utils.showToast
 
 class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
@@ -67,17 +70,31 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
         binding.imgPictureProduct.setOnClickListener { newPhotoPiker.launch("image/*") }
 
-
-
-        binding.tvAdd.setOnClickListener {
-            val name = binding.tiProductName.editText?.text?.trim().toString()
-            val price = binding.tiPrice.editText?.text?.trim().toString().toDouble()
-            val qty = binding.tiQty.editText?.text?.trim().toString().toInt()
-            val description = binding.tiDescription.editText?.text?.trim().toString()
-            val item = ShoppingItem(name = name, price = price, image = imageBase64!!, description = description, quantity = qty)
-            onCallback?.addShopping(item)
-            dismiss()
+        binding.tiProductName.editText?.doOnTextChanged { _, _, _, _ ->
+            val count = binding.tiProductName.editText!!.text.length
+            binding.tiProductName.isErrorEnabled = count == 0
+            if (count == 0) binding.tiProductName.error = getString(R.string.empty_product_name)
         }
+
+        binding.tiPrice.editText?.doOnTextChanged { _, _, _, _ ->
+            val count = binding.tiPrice.editText!!.text.length
+            binding.tiPrice.isErrorEnabled = count == 0
+            if (count == 0) binding.tiPrice.error = getString(R.string.empty_price)
+        }
+
+        binding.tiQty.editText?.doOnTextChanged { _, _, _, _ ->
+            val count = binding.tiQty.editText!!.text.length
+            binding.tiQty.isErrorEnabled = count == 0
+            if (count == 0) binding.tiQty.error = getString(R.string.empty_qty)
+        }
+
+        binding.tiDescription.editText?.doOnTextChanged { _, _, _, _ ->
+            val count = binding.tiDescription.editText!!.text.length
+            binding.tiDescription.isErrorEnabled = count == 0
+            if (count == 0) binding.tiDescription.error = getString(R.string.empty_description)
+        }
+
+        binding.tvAdd.setOnClickListener { validateAddProduct() }
 
         binding.close.setOnClickListener { dismiss() }
 
@@ -88,6 +105,38 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
     }
 
+    private fun validateAddProduct() {
+        when {
+            (imageBase64.isNullOrEmpty()) -> {
+                context?.showToast("Empty Image")
+            }
+            binding.tiProductName.editText?.text!!.isEmpty() -> {
+                binding.tiProductName.isErrorEnabled = true
+                binding.tiProductName.error = getString(R.string.empty_product_name)
+            }
+            binding.tiPrice.editText?.text!!.isEmpty() -> {
+                binding.tiPrice.isErrorEnabled = true
+                binding.tiPrice.error = getString(R.string.empty_price)
+            }
+            binding.tiQty.editText?.text!!.isEmpty() -> {
+                binding.tiQty.isErrorEnabled = true
+                binding.tiQty.error = getString(R.string.empty_qty)
+            }
+            binding.tiDescription.editText?.text!!.isEmpty() -> {
+                binding.tiDescription.isErrorEnabled = true
+                binding.tiDescription.error = getString(R.string.empty_description)
+            }
+            else -> {
+                val name = binding.tiProductName.editText?.text?.trim().toString()
+                val price = binding.tiPrice.editText?.text?.trim().toString().toDouble()
+                val qty = binding.tiQty.editText?.text?.trim().toString().toInt()
+                val description = binding.tiDescription.editText?.text?.trim().toString()
+                val item = ShoppingItem(name = name, price = price, image = imageBase64?:"", description = description, quantity = qty)
+                onCallback?.addShopping(item)
+                dismiss()
+            }
+        }
+    }
 
 
     override fun onStart() {

@@ -20,7 +20,7 @@ class ShoppingViewModel @Inject constructor(
 
     private val _insert = MutableStateFlow<Resource<ShoppingItem?>>(Resource.Success(null))
     val insertResponse = _insert.asLiveData()
-
+/*
     fun insert(item: ShoppingItem) = viewModelScope.launch {
         _insert.value = Resource.Loading
         val result = repository.upsert(item)
@@ -31,7 +31,7 @@ class ShoppingViewModel @Inject constructor(
         } else {
             _insert.value = Resource.Error("gk ada")
         }
-    }
+    }*/
 
 
     fun delete(item: ShoppingItem) = CoroutineScope(Dispatchers.IO).launch {

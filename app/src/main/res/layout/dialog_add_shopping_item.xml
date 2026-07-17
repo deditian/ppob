@@ -19,220 +19,231 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent" />
 
-    <androidx.appcompat.widget.AppCompatButton
-        android:id="@+id/close"
-        android:layout_width="@dimen/_20sdp"
-        android:layout_height="@dimen/_20sdp"
-        android:background="@drawable/ic_close"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
 
-    <LinearLayout
-        android:id="@+id/ll_image"
-        android:background="@drawable/outline_rounded"
+    <androidx.core.widget.NestedScrollView
+        android:id="@+id/ns_add_item"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="@dimen/_10sdp"
-        android:layout_marginTop="@dimen/_15sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/tvTitle">
-        <TextView
+        app:layout_constraintTop_toBottomOf="@+id/tvTitle"
+        tools:layout_editor_absoluteX="21dp">
+
+        <androidx.constraintlayout.widget.ConstraintLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="@string/pick_picture"/>
-
-        <ImageView
-            android:id="@+id/img_picture_product"
-            android:layout_marginTop="@dimen/_2sdp"
-            android:layout_width="match_parent"
-            android:layout_height="@dimen/_100sdp"
-            android:background="@color/black"
-            android:src="@drawable/ic_image" />
-    </LinearLayout>
+            android:layout_height="match_parent">
 
 
-    <LinearLayout
-        android:id="@+id/ll"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:layout_marginTop="@dimen/_15sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ll_image">
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/close"
+                android:layout_width="@dimen/_20sdp"
+                android:layout_height="@dimen/_20sdp"
+                android:background="@drawable/ic_close"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintTop_toTopOf="parent" />
 
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.App.TextInputLayoutRound"
-            android:id="@+id/ti_product_name"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:startIconContentDescription="name"
-            app:endIconMode="clear_text"
-            app:counterEnabled="true"
-            app:counterMaxLength="50"
-            android:hint="@string/product_name"
-            app:startIconTint="@color/primary_inactive">
-
-            <com.google.android.material.textfield.TextInputEditText
+            <LinearLayout
+                android:id="@+id/ll_image"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:maxLength="50"/>
+                android:layout_marginTop="@dimen/_15sdp"
+                android:background="@drawable/outline_rounded"
+                android:orientation="vertical"
+                android:padding="@dimen/_10sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/tvTitle">
 
-        </com.google.android.material.textfield.TextInputLayout>
-
-
-        <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.App.TextInputLayoutRound"
-            android:id="@+id/ti_description"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:endIconMode="clear_text"
-            app:counterEnabled="true"
-            app:counterMaxLength="225"
-            android:hint="@string/description">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:layout_width="match_parent"
-                android:layout_height="@dimen/_90sdp"
-                android:maxLength="225"
-                />
-
-        </com.google.android.material.textfield.TextInputLayout>
-
-      <!--  <com.google.android.material.textfield.TextInputLayout
-            style="@style/Widget.App.TextInputLayoutRound"
-            android:id="@+id/ti_phone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:startIconContentDescription="name"
-            app:endIconMode="clear_text"
-            app:counterEnabled="true"
-            app:counterMaxLength="20"
-            app:prefixText="+62"
-            android:hint="@string/phone_number">
-
-            <com.google.android.material.textfield.TextInputEditText
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:maxLength="20"
-                />
-
-        </com.google.android.material.textfield.TextInputLayout>-->
-
-
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:baselineAligned="false"
-            android:orientation="horizontal">
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.App.TextInputLayoutRound"
-                android:id="@+id/ti_price"
-                android:layout_weight="1"
-                android:layout_marginEnd="@dimen/_5sdp"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                app:startIconContentDescription="name"
-                app:endIconMode="clear_text"
-                app:counterEnabled="true"
-                app:counterMaxLength="15"
-                app:prefixText="Rp."
-                android:hint="@string/price">
-
-                <com.google.android.material.textfield.TextInputEditText
+                <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="15"
-                    />
+                    android:text="@string/pick_picture" />
 
-            </com.google.android.material.textfield.TextInputLayout>
+                <ImageView
+                    android:id="@+id/img_picture_product"
+                    android:layout_width="match_parent"
+                    android:layout_height="@dimen/_100sdp"
+                    android:layout_marginTop="@dimen/_2sdp"
+                    android:background="@color/black"
+                    android:src="@drawable/ic_image" />
+            </LinearLayout>
 
 
-
-            <com.google.android.material.textfield.TextInputLayout
-                style="@style/Widget.App.TextInputLayoutRound"
-                android:id="@+id/ti_qty"
-                android:layout_weight="1.7"
-                android:layout_marginStart="@dimen/_5sdp"
+            <LinearLayout
+                android:id="@+id/ll"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:startIconContentDescription="name"
-                app:endIconMode="clear_text"
-                app:counterEnabled="true"
-                app:counterMaxLength="3"
-                app:suffixText="pcs"
-                android:hint="@string/quantity">
+                android:layout_marginTop="@dimen/_15sdp"
+                android:orientation="vertical"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/ll_image">
 
-                <com.google.android.material.textfield.TextInputEditText
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/ti_product_name"
+                    style="@style/Widget.App.TextInputLayoutRound"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:inputType="number"
-                    android:maxLength="3"
-                    />
+                    android:hint="@string/product_name"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="50"
+                    app:endIconMode="clear_text"
+                    app:startIconContentDescription="name"
+                    app:startIconTint="@color/primary_inactive">
 
-            </com.google.android.material.textfield.TextInputLayout>
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:maxLength="50"
+                        android:maxLines="1" />
 
-
-
-        </LinearLayout>
-    </LinearLayout>
-
-
-
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/tvAdd"
-        style="@style/Theme.Button"
-        android:layout_width="0dp"
-        android:text="@string/add_product"
-        android:textColor="@color/light_100"
-        android:textSize="@dimen/text_m"
-        android:textStyle="bold"
-        android:layout_marginTop="@dimen/_15sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/ll" />
+                </com.google.android.material.textfield.TextInputLayout>
 
 
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_5sdp"
-        android:gravity="center"
-        android:text="@string/or"
-        app:layout_constraintEnd_toEndOf="@+id/tvAdd"
-        app:layout_constraintStart_toStartOf="@+id/tvAdd"
-        app:layout_constraintTop_toBottomOf="@+id/tvAdd" />
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/ti_description"
+                    style="@style/Widget.App.TextInputLayoutRound"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:hint="@string/description"
+                    app:counterEnabled="true"
+                    app:counterMaxLength="225"
+                    app:endIconMode="clear_text">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:layout_width="match_parent"
+                        android:layout_height="@dimen/_90sdp"
+                        android:maxLength="225" />
+
+                </com.google.android.material.textfield.TextInputLayout>
+
+                <!--  <com.google.android.material.textfield.TextInputLayout
+                  style="@style/Widget.App.TextInputLayoutRound"
+                  android:id="@+id/ti_phone"
+                  android:layout_width="match_parent"
+                  android:layout_height="wrap_content"
+                  app:startIconContentDescription="name"
+                  app:endIconMode="clear_text"
+                  app:counterEnabled="true"
+                  app:counterMaxLength="20"
+                  app:prefixText="+62"
+                  android:hint="@string/phone_number">
+
+                  <com.google.android.material.textfield.TextInputEditText
+                      android:layout_width="match_parent"
+                      android:layout_height="wrap_content"
+                      android:maxLines="1"
+                      android:maxLength="20"
+                      />
+
+              </com.google.android.material.textfield.TextInputLayout>-->
 
 
-    <com.google.android.material.button.MaterialButton
-        android:id="@+id/btn_bulk_add"
-        style="@style/Theme.Button"
-        android:layout_width="0dp"
-        android:backgroundTint="@color/teal_700"
-        android:layout_marginTop="@dimen/_5sdp"
-        android:text="@string/bulk"
-        android:textColor="@color/light_100"
-        android:textSize="@dimen/text_m"
-        android:textStyle="bold"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/textView2" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:baselineAligned="false"
+                    android:orientation="horizontal">
 
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="@dimen/_50sdp"
-        android:layout_marginTop="@dimen/_50sdp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/btn_bulk_add" />
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/ti_price"
+                        style="@style/Widget.App.TextInputLayoutRound"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="@dimen/_5sdp"
+                        android:layout_weight="1"
+                        android:hint="@string/price"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="15"
+                        app:endIconMode="clear_text"
+                        app:prefixText="Rp."
+                        app:startIconContentDescription="name">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:maxLength="15" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+                    <com.google.android.material.textfield.TextInputLayout
+                        android:id="@+id/ti_qty"
+                        style="@style/Widget.App.TextInputLayoutRound"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="@dimen/_5sdp"
+                        android:layout_weight="1.7"
+                        android:hint="@string/quantity"
+                        app:counterEnabled="true"
+                        app:counterMaxLength="3"
+                        app:endIconMode="clear_text"
+                        app:startIconContentDescription="name"
+                        app:suffixText="pcs">
+
+                        <com.google.android.material.textfield.TextInputEditText
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:inputType="number"
+                            android:maxLength="3" />
+
+                    </com.google.android.material.textfield.TextInputLayout>
+
+
+                </LinearLayout>
+            </LinearLayout>
+
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tvAdd"
+                style="@style/Theme.Button"
+                android:layout_width="0dp"
+                android:layout_marginTop="@dimen/_15sdp"
+                android:text="@string/add_product"
+                android:textColor="@color/light_100"
+                android:textSize="@dimen/text_m"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/ll" />
+
+
+            <TextView
+                android:id="@+id/textView2"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:gravity="center"
+                android:text="@string/or"
+                app:layout_constraintEnd_toEndOf="@+id/tvAdd"
+                app:layout_constraintStart_toStartOf="@+id/tvAdd"
+                app:layout_constraintTop_toBottomOf="@+id/tvAdd" />
+
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/btn_bulk_add"
+                style="@style/Theme.Button"
+                android:layout_width="0dp"
+                android:layout_marginTop="@dimen/_5sdp"
+                android:backgroundTint="@color/teal_700"
+                android:text="@string/bulk"
+                android:textColor="@color/light_100"
+                android:textSize="@dimen/text_m"
+                android:textStyle="bold"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/textView2" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/_50sdp"
+                android:layout_marginTop="@dimen/_50sdp"
+                app:layout_constraintEnd_toEndOf="parent"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toBottomOf="@+id/btn_bulk_add" />
+        </androidx.constraintlayout.widget.ConstraintLayout>
+
+    </androidx.core.widget.NestedScrollView>
+
 
 </androidx.constraintlayout.widget.ConstraintLayout>

@@ -3,6 +3,7 @@ package com.tian.ppob.ui.transform
 import android.Manifest.permission.READ_EXTERNAL_STORAGE
 import android.Manifest.permission.READ_MEDIA_IMAGES
 import android.os.Build
+import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.fragment.app.viewModels
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -20,9 +21,23 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
     val viewModel : TransformViewModel by viewModels()
     override fun getViewBinding() = FragmentTransformBinding.inflate(layoutInflater)
 
-    private val adapter = TransFormAdapter {
-            if (it.name.isNotEmpty()){}
-            else{}
+    private val adapter = TransFormAdapter(
+        onItemClick = {
+            if (it.name.isNotEmpty()) {}
+            else {}
+        },
+        onPlusClick = { _, _ ->
+            updateCheckoutBar()
+        },
+        onMinusClick = { _, _ ->
+            updateCheckoutBar()
+        }
+    )
+
+    private fun updateCheckoutBar() {
+        val total = adapter.getTotalOrderCount()
+        binding.cardCheckout?.visibility = if (total > 0) android.view.View.VISIBLE else android.view.View.GONE
+        binding.tvTotalItems?.text = if (total > 0) "$total Items" else ""
     }
     val requestPermessionLauncher = registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
         // Check if the permission is granted
@@ -41,9 +56,7 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
             it.adapter = adapter
         }
 
-        viewModel.getAllShoppingItem().observe(viewLifecycleOwner) { data->
-            adapter.submitList(data.reversed())
-        }
+        viewModel.getAllShoppingItem()
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { requestPermessionLauncher.launch(READ_MEDIA_IMAGES) }
         else { requestPermessionLauncher.launch(READ_EXTERNAL_STORAGE) }
@@ -53,24 +66,77 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
             AddShoppingItemBottomSheet.show(parentFragmentManager,  "add-shop", object : onCallbackAddShopping{
                 override fun addShopping(product: ShoppingItem) {
                     viewModel.insert(product)
+                    viewModel.insertResponse.observe(viewLifecycleOwner) { response ->
+                        response?.let {
+                            when (it) {
+                                is Resource.Loading -> showProgress()
+                                is Resource.Success -> {
+                                    hideProgress()
+                                    viewModel.checkName(it.data.name)
+                                    viewModel.checkName.observe(viewLifecycleOwner) { response ->
+                                        response?.let {
+                                            when (it) {
+                                                is Resource.Loading -> { showProgress()}
+                                                is Resource.Success -> {
+                                                    hideProgress()
+                                                    AddDialogFragment(it.data.name).show(childFragmentManager, "AddDialog")
+                                                }
+                                                is Resource.Error -> {
+                                                    hideProgress()
+                                                }
+                                            }
+                                        }
+
+                                    }
+                                }
+
+                                is Resource.Error -> {
+                                    hideProgress()
+                                }
+                            }
+                        }
+
+                    }
                 }
             })
+        }
+
+        binding.cardCheckout?.setOnClickListener {
+            val selectedItems = adapter.getSelectedItems()
+            CheckoutBottomSheet.show(parentFragmentManager, selectedItems) { orderData ->
+                // Data order sudah terkumpul (nama, meja, tipe, items + note)
+                Toast.makeText(context, "Pesanan ${orderData.customerName} diproses!", Toast.LENGTH_LONG).show()
+                
+                // Clear pesanan setelah checkout
+                adapter.clearOrders()
+                updateCheckoutBar()
+            }
         }
     }
 
     override fun onPostCreate() {
-        viewModel.insertResponse.observe(viewLifecycleOwner) { response ->
+        viewModel.allProduct.observe(viewLifecycleOwner) { response ->
             response?.let {
                 when (it) {
-                    is Resource.Loading -> {}
+                    is Resource.Loading -> showProgress()
                     is Resource.Success -> {
-                        it.data?.let { it1 -> AddDialogFragment(it.data.name).show(childFragmentManager, "AddDialog")}
+                        hideProgress()
+                        adapter.submitList(it.data.reversed())
                     }
-                    is Resource.Error -> {}
+                    is Resource.Error -> { hideProgress() }
                 }
             }
 
         }
+
+
+
+
+
+
+
+
+
     }
 
 

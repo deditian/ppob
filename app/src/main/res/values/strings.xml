@@ -33,4 +33,8 @@
     <string name="bulk">Tambah Produk dari Excel</string>
     <string name="description">Deskripsi produk anda</string>
     <string name="success_add">Berhasil ditambahkan</string>
+    <string name="empty_product_name">Empty Product Name</string>
+    <string name="empty_price">Empty Price</string>
+    <string name="empty_qty">Empty Quantity</string>
+    <string name="empty_description">Empty Description</string>
 </resources>

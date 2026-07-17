@@ -4,11 +4,8 @@ import android.app.Dialog
 import android.os.Bundle
 import android.view.Window
 import androidx.fragment.app.DialogFragment
-import androidx.lifecycle.lifecycleScope
 import com.tian.ppob.R
 import com.tian.ppob.databinding.DialogResultBinding
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 
 class AddDialogFragment(private val name: String) : DialogFragment() {
 
@@ -23,10 +20,7 @@ class AddDialogFragment(private val name: String) : DialogFragment() {
         binding.tvTitle.text = name
         binding.tvDescription.text = getString(R.string.success_add)
 
-        lifecycleScope.launch {
-            delay(2000)
-            dismiss()
-        }
+        binding.btnOk.setOnClickListener { dismissNow() }
 
         return dialog
     }

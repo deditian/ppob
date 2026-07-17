@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
+import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.data.repository.ShoppingRepository
@@ -11,6 +12,7 @@ import com.tian.ppob.model.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -21,33 +23,39 @@ class TransformViewModel @Inject constructor(
     private val repository: ShoppingRepository
 ):ViewModel() {
 
-    private val _insert = MutableStateFlow<Resource<ShoppingItem?>>(Resource.Success(null))
-    val insertResponse = _insert.asLiveData()
+    private val _insert = MutableLiveData<ShoppingItem>()
+    val insertResponse = _insert.switchMap { repository.upsert(it) }
+
+    private val _allProduct = MutableLiveData<Unit>()
+    val allProduct = _allProduct.switchMap { repository.getAllShoppingItem() }
+
+
+    private val _checkName = MutableLiveData<String>()
+    val checkName = _checkName.switchMap {  repository.checkInsertName(it) }
+
+
+    fun checkName(name : String) = viewModelScope.launch {
+        _checkName.value = name
+    }
+
 
     fun insert(item: ShoppingItem) = viewModelScope.launch {
-        _insert.value = Resource.Loading
-        val result = repository.upsert(item)
-        if (result is Resource.Success) {
-            val checkResult = repository.checkInsertName(item.name)
-            _insert.value = Resource.Success(checkResult)
-            reset()
-        } else {
-            _insert.value = Resource.Error("gk ada")
-        }
+        _insert.value = item
     }
 
 
-    fun delete(item: ShoppingItem) = CoroutineScope(Dispatchers.IO).launch {
-        repository.delete(item)
+
+
+
+    fun getAllShoppingItem() = viewModelScope.launch {
+        _allProduct.value = Unit
     }
-    fun getAllShoppingItem() = repository.getAllShoppingItem()
 
 
     fun getByNameProduct(nameProduct:String) = repository.getByNameProduct(nameProduct)
 
 
-
-    private fun reset(){
-        _insert.value = Resource.Success(null)
+    fun delete(item: ShoppingItem) = viewModelScope.launch {
+        repository.delete(item)
     }
 }

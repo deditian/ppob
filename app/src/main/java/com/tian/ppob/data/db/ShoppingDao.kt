@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.room.*
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.model.Product
+import com.tian.ppob.model.Resource
 
 
 @Dao
@@ -13,7 +14,7 @@ interface ShoppingDao {
     suspend fun upsert(item: ShoppingItem)
 
     @Query("SELECT * FROM shopping_items e where e.item_name = :nameProduct LIMIT 1")
-    suspend fun checkInsertName(nameProduct : String): ShoppingItem
+    fun checkInsertName(nameProduct : String): LiveData<ShoppingItem>
 
     @Delete
     suspend fun delete(item: ShoppingItem)
