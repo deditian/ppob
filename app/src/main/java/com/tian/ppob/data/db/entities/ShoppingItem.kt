@@ -22,6 +22,9 @@ data class ShoppingItem(
 
     @ColumnInfo(name = "description")
     val description : String,
+
+    @ColumnInfo(name = "category")
+    val category : String,
 ){
     @PrimaryKey(autoGenerate = true)
     var id: Int? =null

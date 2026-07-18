@@ -25,5 +25,8 @@ interface ShoppingDao {
     @Query("SELECT * FROM shopping_items e where e.item_name = :nameProduct")
     fun getByNameProduct(nameProduct : String): LiveData<ShoppingItem>
 
+    @Query("SELECT DISTINCT category FROM shopping_items")
+    fun getCategories(): LiveData<List<String>>
+
 
 }

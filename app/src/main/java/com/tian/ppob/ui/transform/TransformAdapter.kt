@@ -17,7 +17,12 @@ class TransFormAdapter (
     private val onMinusClick: (ShoppingItem, Int) -> Unit
 ) : BaseAdapter<ShoppingItem, ItemTransformBinding>() {
 
-    private val orderCounts = mutableMapOf<Int, Int>()
+    private var orderCounts = mutableMapOf<Int, Int>()
+
+    fun setOrderCounts(counts: Map<Int, Int>) {
+        this.orderCounts = counts.toMutableMap()
+        notifyDataSetChanged()
+    }
 
     fun getTotalOrderCount(): Int = orderCounts.values.sum()
 

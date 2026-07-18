@@ -62,4 +62,6 @@ class ShoppingRepository @Inject constructor(
         }
     }
 
+    fun getCategories() = shoppingDao.getCategories()
+
 }

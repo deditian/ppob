@@ -6,6 +6,7 @@ import android.util.Log
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ArrayAdapter
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doOnTextChanged
@@ -68,6 +69,8 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 //        arguments?.getParcelable("CustomerInfo")
 //        arguments?.getParcelable("NominalTopUp")
 
+        setupCategorySpinner()
+
         binding.imgPictureProduct.setOnClickListener { newPhotoPiker.launch("image/*") }
 
         binding.tiProductName.editText?.doOnTextChanged { _, _, _, _ ->
@@ -105,6 +108,22 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
     }
 
+    private fun setupCategorySpinner() {
+        val categories = arrayOf(
+            "Makanan (Seafood)",
+            "Makanan (Non-Seafood)",
+            "Minuman",
+            "Coffee",
+            "Float",
+            "Milkshake",
+            "Snack & Appetizer",
+            "Dessert",
+            "Paket Hemat"
+        )
+        val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, categories)
+        binding.acCategory.setAdapter(adapter)
+    }
+
     private fun validateAddProduct() {
         when {
             (imageBase64.isNullOrEmpty()) -> {
@@ -126,12 +145,23 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
                 binding.tiDescription.isErrorEnabled = true
                 binding.tiDescription.error = getString(R.string.empty_description)
             }
+            binding.acCategory.text.isEmpty() -> {
+                binding.tiCategory.error = "Pilih kategori"
+            }
             else -> {
                 val name = binding.tiProductName.editText?.text?.trim().toString()
                 val price = binding.tiPrice.editText?.text?.trim().toString().toDouble()
                 val qty = binding.tiQty.editText?.text?.trim().toString().toInt()
                 val description = binding.tiDescription.editText?.text?.trim().toString()
-                val item = ShoppingItem(name = name, price = price, image = imageBase64?:"", description = description, quantity = qty)
+                val category = binding.acCategory.text.toString()
+                val item = ShoppingItem(
+                    name = name, 
+                    price = price, 
+                    image = imageBase64?:"", 
+                    description = description, 
+                    quantity = qty,
+                    category = category
+                )
                 onCallback?.addShopping(item)
                 dismiss()
             }

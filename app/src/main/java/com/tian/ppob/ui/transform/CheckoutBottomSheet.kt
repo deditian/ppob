@@ -28,10 +28,12 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
         fun show(
             fragmentManager: FragmentManager,
             items: List<Pair<ShoppingItem, Int>>,
+            initialNotes: Map<Int, String> = emptyMap(),
             onComplete: (OrderData) -> Unit
         ) {
             CheckoutBottomSheet().apply {
                 this.selectedItems = items
+                this.itemNotes.putAll(initialNotes)
                 this.onCompleteCallback = onComplete
             }.show(fragmentManager, "CheckoutBottomSheet")
         }
@@ -48,6 +50,9 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
         super.onViewCreated(view, savedInstanceState)
 
         setupRecyclerView()
+        calculateTotal()
+
+        binding.btnClose.setOnClickListener { dismiss() }
 
         binding.btnProcessOrder.setOnClickListener {
             val name = binding.etName.text.toString()
@@ -68,6 +73,20 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
             onCompleteCallback?.invoke(orderData)
             dismiss()
         }
+    }
+
+    private fun calculateTotal() {
+        var subtotal = 0.0
+        selectedItems.forEach { (item, qty) ->
+            subtotal += item.price * qty
+        }
+
+        val tax = subtotal * 0.10 // PPN 10%
+        val total = subtotal + tax
+
+        binding.tvSubtotal.text = subtotal.toInt().toRupiah()
+        binding.tvTax.text = tax.toInt().toRupiah()
+        binding.tvTotalPrice.text = total.toInt().toRupiah()
     }
 
     private fun setupRecyclerView() {
@@ -113,8 +132,14 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
             holder.binding.tvPrice.text = item.price.toInt().toRupiah()
             holder.binding.tvItemQty.text = qty.toString()
             
+            val itemTotal = item.price * qty
+            holder.binding.tvItemTotalPrice.text = itemTotal.toInt().toRupiah()
+            
             val bitmap = ImageHelper.decodeImage(item.image)
             holder.binding.imgPictureProduct.setImageBitmap(bitmap)
+
+            // Pre-fill note if exists
+            holder.binding.etItemNote.setText(itemNotes[item.id] ?: "")
             
             holder.binding.etItemNote.setOnFocusChangeListener { _, hasFocus ->
                 if (!hasFocus) {
