@@ -2,6 +2,7 @@ package com.tian.ppob.ui.transform
 
 import android.Manifest.permission.READ_EXTERNAL_STORAGE
 import android.Manifest.permission.READ_MEDIA_IMAGES
+import android.content.Intent
 import android.os.Build
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
@@ -13,6 +14,7 @@ import com.google.android.material.tabs.TabLayoutMediator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.launch
+import androidx.appcompat.app.AppCompatActivity
 import com.tian.ppob.base.BaseFragment
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.databinding.FragmentTransformBinding
@@ -28,10 +30,19 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
     val viewModel : TransformViewModel by viewModels()
     override fun getViewBinding() = FragmentTransformBinding.inflate(layoutInflater)
 
-    private val categoryList = mutableListOf("All")
+    private val categoryList = mutableListOf("Semua Menu")
     private var isAddingProduct = false
 
+    private val paymentLauncher = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode == android.app.Activity.RESULT_OK) {
+            viewModel.clearOrders()
+        }
+    }
+
     override fun initView() {
+        // Sembunyikan ActionBar default agar tidak double dengan header rounded
+        (activity as? AppCompatActivity)?.supportActionBar?.hide()
+
         observeCategories()
         observeOrderCounts()
         setupInsertObservers()
@@ -41,7 +52,7 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) { requestPermessionLauncher.launch(READ_MEDIA_IMAGES) }
         else { requestPermessionLauncher.launch(READ_EXTERNAL_STORAGE) }
 
-        binding.fab.setOnClickListener {
+        binding.btnAddItem?.setOnClickListener {
             AddShoppingItemBottomSheet.show(parentFragmentManager, "add-shop", object : onCallbackAddShopping {
                 override fun addShopping(product: ShoppingItem) {
                     isAddingProduct = true
@@ -57,9 +68,17 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
             val selectedItems = allItems.filter { (counts[it.id] ?: 0) > 0 }
                 .map { it to (counts[it.id] ?: 0) }
 
-            CheckoutBottomSheet.show(parentFragmentManager, selectedItems, notes) { orderData ->
-                Toast.makeText(context, "Pesanan ${orderData.customerName} diproses!", Toast.LENGTH_LONG).show()
-                viewModel.clearOrders()
+            CheckoutBottomSheet.show(parentFragmentManager, selectedItems, notes) { items, type, sub, tax, fee, round, total ->
+                val intent = Intent(requireContext(), PaymentActivity::class.java).apply {
+                    putParcelableArrayListExtra("extra_items", ArrayList(items))
+                    putExtra("extra_order_type", type)
+                    putExtra("extra_subtotal", sub)
+                    putExtra("extra_tax", tax)
+                    putExtra("extra_platform_fee", fee)
+                    putExtra("extra_rounding", round)
+                    putExtra("extra_total", total)
+                }
+                paymentLauncher.launch(intent)
             }
         }
     }
@@ -103,18 +122,18 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
 
     private fun observeCategories() {
         viewModel.categories.observe(viewLifecycleOwner) { dbCategories ->
-            val newList = mutableListOf("All")
+            val newList = mutableListOf("Semua Menu")
             newList.addAll(dbCategories)
-            if (newList != categoryList) {
-                categoryList.clear()
-                categoryList.addAll(newList)
-                setupViewPager()
-            }
+            
+            // Update list dan refresh ViewPager
+            categoryList.clear()
+            categoryList.addAll(newList)
+            setupViewPager()
         }
     }
 
     private fun setupViewPager() {
-        val adapter = object : FragmentStateAdapter(this) {
+        val adapter = object : FragmentStateAdapter(childFragmentManager, viewLifecycleOwner.lifecycle) {
             override fun getItemCount(): Int = categoryList.size
             override fun createFragment(position: Int): androidx.fragment.app.Fragment {
                 return ProductListFragment.newInstance(categoryList[position])
@@ -125,7 +144,10 @@ class TransformFragment : BaseFragment<FragmentTransformBinding>() {
         binding.tabLayout?.let { tabLayout ->
             binding.viewPager?.let { viewPager ->
                 TabLayoutMediator(tabLayout, viewPager) { tab, position ->
-                    tab.text = categoryList[position]
+                    if (position < categoryList.size) {
+                        val text = categoryList[position]
+                        tab.text = text.lowercase().replaceFirstChar { it.uppercase() }
+                    }
                 }.attach()
             }
         }

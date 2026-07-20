@@ -89,7 +89,7 @@ class ProductDetailBottomSheet : BottomSheetDialogFragment() {
 
     private fun updateTotalButton() {
         val total = item.price * currentCount
-        binding.btnAddOrder.text = "Add Orders - ${total.toInt().toRupiah()}"
+        binding.btnAddOrder.text = "Tambah Pesanan - ${total.toInt().toRupiah()}"
     }
 
     override fun onStart() {

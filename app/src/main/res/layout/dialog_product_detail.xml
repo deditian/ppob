@@ -141,15 +141,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_add_order"
+                style="@style/Widget.App.Button.Rounded"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginHorizontal="@dimen/_16sdp"
                 android:layout_marginTop="@dimen/_20sdp"
-                android:padding="@dimen/_12sdp"
-                android:text="Add Orders - Rp 0"
-                android:textAllCaps="false"
-                android:textSize="@dimen/_14ssp"
-                android:textStyle="bold"
+                android:text="Tambah Pesanan - Rp 0"
                 app:layout_constraintTop_toBottomOf="@+id/layout_quantity_selector" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>

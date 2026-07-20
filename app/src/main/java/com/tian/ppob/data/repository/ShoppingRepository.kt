@@ -4,6 +4,8 @@ import android.content.res.loader.ResourcesLoader
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MediatorLiveData
 import com.tian.ppob.data.db.ShoppingDao
+import com.tian.ppob.data.db.entities.OrderEntity
+import com.tian.ppob.data.db.entities.OrderItemEntity
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.model.Resource
 import com.tian.ppob.model.dataResource
@@ -64,4 +66,17 @@ class ShoppingRepository @Inject constructor(
 
     fun getCategories() = shoppingDao.getCategories()
 
+    suspend fun saveOrder(order: OrderEntity, items: List<OrderItemEntity>) {
+        shoppingDao.insertOrder(order)
+        shoppingDao.insertOrderItems(items)
+    }
+
+    fun getAllOrders() = shoppingDao.getAllOrders()
+
+    suspend fun getOrderItems(orderId: String) = shoppingDao.getItemsByOrderId(orderId)
+
+    fun getTopProducts() = shoppingDao.getTopProducts()
+    
+    fun getPaymentStats() = shoppingDao.getPaymentStats()
 }
+

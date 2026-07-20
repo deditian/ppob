@@ -110,15 +110,13 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
     private fun setupCategorySpinner() {
         val categories = arrayOf(
-            "Makanan (Seafood)",
-            "Makanan (Non-Seafood)",
-            "Minuman",
-            "Coffee",
-            "Float",
-            "Milkshake",
-            "Snack & Appetizer",
+            "Seafood Utama",
+            "Menu Pelengkap",
+            "Minuman Segar",
+            "Barista Corner",
+            "Cemilan",
             "Dessert",
-            "Paket Hemat"
+            "Paket Spesial"
         )
         val adapter = ArrayAdapter(requireContext(), android.R.layout.simple_dropdown_item_1line, categories)
         binding.acCategory.setAdapter(adapter)

@@ -21,6 +21,7 @@ sdpAndroid = "1.0.6"
 sspAndroid = "1.0.6"
 poi = "5.4.0"
 staxApi = "1.0-2"
+mpAndroidChart = "3.1.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -47,6 +48,7 @@ sdp-android = { module = "com.intuit.sdp:sdp-android", version.ref = "sdpAndroid
 ssp-android = { module = "com.intuit.ssp:ssp-android", version.ref = "sspAndroid" }
 poi = { group = "org.apache.poi", name = "poi", version.ref = "poi" }
 stax-api = { group = "javax.xml.stream", name = "stax-api", version.ref = "staxApi" }
+mp-android-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpAndroidChart" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

@@ -6,6 +6,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.asLiveData
 import androidx.lifecycle.switchMap
 import androidx.lifecycle.viewModelScope
+import com.tian.ppob.data.db.entities.OrderEntity
+import com.tian.ppob.data.db.entities.OrderItemEntity
 import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.data.repository.ShoppingRepository
 import com.tian.ppob.model.Resource
@@ -20,7 +22,7 @@ import javax.inject.Inject
 
 @HiltViewModel
 class TransformViewModel @Inject constructor(
-    private val repository: ShoppingRepository
+    val repository: ShoppingRepository
 ):ViewModel() {
 
     private val _insert = MutableLiveData<ShoppingItem>()
@@ -88,4 +90,10 @@ class TransformViewModel @Inject constructor(
     fun delete(item: ShoppingItem) = viewModelScope.launch {
         repository.delete(item)
     }
+
+    fun saveOrder(order: OrderEntity, items: List<OrderItemEntity>) = viewModelScope.launch {
+        repository.saveOrder(order, items)
+    }
+
+    val allOrders = repository.getAllOrders()
 }

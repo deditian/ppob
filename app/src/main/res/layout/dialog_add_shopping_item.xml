@@ -212,13 +212,10 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/tvAdd"
-                style="@style/Theme.Button"
+                style="@style/Widget.App.Button.Rounded"
                 android:layout_width="0dp"
                 android:layout_marginTop="@dimen/_15sdp"
                 android:text="@string/add_product"
-                android:textColor="@color/light_100"
-                android:textSize="@dimen/text_m"
-                android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/ll" />
@@ -238,14 +235,12 @@
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/btn_bulk_add"
-                style="@style/Theme.Button"
+                style="@style/Widget.App.Button.Outline"
                 android:layout_width="0dp"
                 android:layout_marginTop="@dimen/_5sdp"
-                android:backgroundTint="@color/teal_700"
+                android:strokeColor="@color/teal_700"
+                android:textColor="@color/teal_700"
                 android:text="@string/bulk"
-                android:textColor="@color/light_100"
-                android:textSize="@dimen/text_m"
-                android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintTop_toBottomOf="@+id/textView2" />

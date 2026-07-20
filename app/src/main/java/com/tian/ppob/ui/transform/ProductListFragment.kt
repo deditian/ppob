@@ -67,7 +67,7 @@ class ProductListFragment : Fragment() {
 
         viewModel.allProduct.observe(viewLifecycleOwner) { response ->
             if (response is Resource.Success) {
-                val filteredList = if (category == "All") {
+                val filteredList = if (category == "Semua Menu") {
                     response.data
                 } else {
                     response.data.filter { it.category == category }

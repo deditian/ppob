@@ -1,6 +1,7 @@
 package com.tian.ppob.ui.transform
 
 import android.os.Bundle
+import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,6 +16,7 @@ import com.tian.ppob.databinding.DialogCheckoutBinding
 import com.tian.ppob.databinding.ItemCheckoutNoteBinding
 import com.tian.ppob.utils.ImageHelper
 import com.tian.ppob.utils.toRupiah
+import kotlinx.parcelize.Parcelize
 
 class CheckoutBottomSheet : BottomSheetDialogFragment() {
 
@@ -29,17 +31,17 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
             fragmentManager: FragmentManager,
             items: List<Pair<ShoppingItem, Int>>,
             initialNotes: Map<Int, String> = emptyMap(),
-            onComplete: (OrderData) -> Unit
+            onProcess: (List<OrderItem>, String, Double, Double, Double, Double, Double) -> Unit
         ) {
             CheckoutBottomSheet().apply {
                 this.selectedItems = items
                 this.itemNotes.putAll(initialNotes)
-                this.onCompleteCallback = onComplete
+                this.onProcessCallback = onProcess
             }.show(fragmentManager, "CheckoutBottomSheet")
         }
     }
 
-    private var onCompleteCallback: ((OrderData) -> Unit)? = null
+    private var onProcessCallback: ((List<OrderItem>, String, Double, Double, Double, Double, Double) -> Unit)? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = DialogCheckoutBinding.inflate(inflater, container, false)
@@ -55,22 +57,31 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
         binding.btnClose.setOnClickListener { dismiss() }
 
         binding.btnProcessOrder.setOnClickListener {
-            val name = binding.etName.text.toString()
-            val tableNo = binding.etTable.text.toString()
             val orderType = if (binding.rbDineIn.isChecked) "Dine In" else "Take Away"
-
-            if (name.isEmpty()) {
-                binding.tilName.error = "Nama tidak boleh kosong"
-                return@setOnClickListener
-            }
 
             val finalItems = selectedItems.map { (item, qty) ->
                 val note = itemNotes[item.id] ?: ""
-                OrderItem(item.name, qty, note)
+                OrderItem(item.name, qty, item.price, note)
             }
 
-            val orderData = OrderData(name, tableNo, orderType, finalItems)
-            onCompleteCallback?.invoke(orderData)
+            // Recalculate values to pass to Payment
+            var subtotal = 0.0
+            selectedItems.forEach { (item, qty) -> subtotal += item.price * qty }
+            val tax = subtotal * 0.10
+            val platformFee = 1000.0
+            val totalBeforeRounding = subtotal + tax + platformFee
+            val totalAfterRounding = kotlin.math.ceil(totalBeforeRounding / 100.0) * 100.0
+            val roundingAmount = totalAfterRounding - totalBeforeRounding
+
+            onProcessCallback?.invoke(
+                finalItems,
+                orderType,
+                subtotal,
+                tax,
+                platformFee,
+                roundingAmount,
+                totalAfterRounding
+            )
             dismiss()
         }
     }
@@ -82,11 +93,19 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
         }
 
         val tax = subtotal * 0.10 // PPN 10%
-        val total = subtotal + tax
+        val platformFee = 1000.0
+        
+        val totalBeforeRounding = subtotal + tax + platformFee
+        
+        // Rounding up ke kelipatan 100 terdekat
+        val totalAfterRounding = kotlin.math.ceil(totalBeforeRounding / 100.0) * 100.0
+        val roundingAmount = totalAfterRounding - totalBeforeRounding
 
         binding.tvSubtotal.text = subtotal.toInt().toRupiah()
         binding.tvTax.text = tax.toInt().toRupiah()
-        binding.tvTotalPrice.text = total.toInt().toRupiah()
+        binding.tvPlatformFee.text = platformFee.toInt().toRupiah()
+        binding.tvRounding.text = roundingAmount.toInt().toRupiah()
+        binding.tvTotalPrice.text = totalAfterRounding.toInt().toRupiah()
     }
 
     private fun setupRecyclerView() {
@@ -152,15 +171,26 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
     }
 }
 
+@Parcelize
 data class OrderData(
-    val customerName: String,
+    val customerPhone: String,
+    val customerEmail: String,
     val tableNo: String,
     val orderType: String,
-    val items: List<OrderItem>
-)
+    val items: List<OrderItem>,
+    val subtotal: Double,
+    val tax: Double,
+    val platformFee: Double,
+    val rounding: Double,
+    val total: Double,
+    val cashReceived: Double = 0.0,
+    val changeAmount: Double = 0.0
+) : Parcelable
 
+@Parcelize
 data class OrderItem(
     val name: String,
     val qty: Int,
+    val price: Double,
     val note: String
-)
+) : Parcelable
