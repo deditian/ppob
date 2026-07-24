@@ -5,11 +5,12 @@ import androidx.room.RoomDatabase
 import com.tian.ppob.data.db.entities.OrderEntity
 import com.tian.ppob.data.db.entities.OrderItemEntity
 import com.tian.ppob.data.db.entities.ShoppingItem
+import com.tian.ppob.data.db.entities.TableEntity
 
 
 @Database(
-    entities = [ShoppingItem::class, OrderEntity::class, OrderItemEntity::class],
-    version = 3,
+    entities = [ShoppingItem::class, OrderEntity::class, OrderItemEntity::class, TableEntity::class],
+    version = 5,
     exportSchema = false
 )
 abstract class ShoppingDatabase : RoomDatabase() {

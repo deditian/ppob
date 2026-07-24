@@ -9,6 +9,7 @@ import androidx.lifecycle.viewModelScope
 import com.tian.ppob.data.db.entities.OrderEntity
 import com.tian.ppob.data.db.entities.OrderItemEntity
 import com.tian.ppob.data.db.entities.ShoppingItem
+import com.tian.ppob.data.db.entities.TableEntity
 import com.tian.ppob.data.repository.ShoppingRepository
 import com.tian.ppob.model.Resource
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -75,12 +76,24 @@ class TransformViewModel @Inject constructor(
         _insert.value = item
     }
 
-
-
-
+    fun insertAll(items: List<ShoppingItem>) = viewModelScope.launch(Dispatchers.IO) {
+        repository.insertAll(items)
+    }
 
     fun getAllShoppingItem() = viewModelScope.launch {
         _allProduct.value = Unit
+        // Inisialisasi meja jika belum ada
+        checkAndInitTables()
+    }
+
+    private suspend fun checkAndInitTables() {
+        val count = repository.getTablesCount()
+        if (count == 0) {
+            val defaultTables = (1..20).map { 
+                TableEntity(it, it.toString())
+            }
+            repository.insertTables(defaultTables)
+        }
     }
 
 
@@ -93,6 +106,17 @@ class TransformViewModel @Inject constructor(
 
     fun saveOrder(order: OrderEntity, items: List<OrderItemEntity>) = viewModelScope.launch {
         repository.saveOrder(order, items)
+    }
+
+    fun updateTableStatus(tableNo: String, status: String, orderId: String? = null) = viewModelScope.launch {
+        // Bersihkan input nomor meja (misal: "Meja 2" -> "2")
+        val cleanNumber = tableNo.replace(Regex("[^0-9]"), "")
+        val table = repository.getTableByNumber(cleanNumber)
+        table?.let {
+            it.status = status
+            it.currentOrderId = orderId
+            repository.updateTable(it)
+        }
     }
 
     val allOrders = repository.getAllOrders()

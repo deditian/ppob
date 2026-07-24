@@ -8,7 +8,7 @@
         android:layout_height="match_parent"
         android:background="@color/white">
 
-        <!-- Toolbar FIXED (Tetap di sini, tidak kemana-mana) -->
+        <!-- Toolbar FIXED with Integrated Search -->
         <com.google.android.material.card.MaterialCardView
             android:id="@+id/card_header"
             android:layout_width="match_parent"
@@ -17,14 +17,14 @@
             app:cardCornerRadius="@dimen/_16sdp"
             app:strokeWidth="1dp"
             app:strokeColor="@color/light_40"
-            android:layout_marginHorizontal="@dimen/_12sdp"
+            android:layout_marginHorizontal="5dp"
             android:layout_marginTop="@dimen/_12sdp"
             app:layout_constraintTop_toTopOf="parent">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
-                android:paddingHorizontal="@dimen/_12sdp">
+                android:paddingHorizontal="@dimen/_8sdp">
 
                 <com.google.android.material.imageview.ShapeableImageView
                     android:id="@+id/img_profile"
@@ -36,16 +36,17 @@
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
 
-                <TextView
-                    android:id="@+id/tv_toolbar_title"
-                    android:layout_width="wrap_content"
+                <androidx.appcompat.widget.SearchView
+                    android:id="@+id/search_view"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="@dimen/_12sdp"
-                    android:text="Kasir"
-                    android:textColor="@color/black"
-                    android:textSize="@dimen/_16ssp"
-                    android:textStyle="bold"
+                    android:layout_marginHorizontal="@dimen/_8sdp"
+                    app:iconifiedByDefault="false"
+                    app:searchIcon="@android:drawable/ic_menu_search"
+                    app:queryBackground="@android:color/transparent"
+                    app:queryHint="Cari menu seafood..."
                     app:layout_constraintBottom_toBottomOf="parent"
+                    app:layout_constraintEnd_toStartOf="@+id/btn_add_item"
                     app:layout_constraintStart_toEndOf="@+id/img_profile"
                     app:layout_constraintTop_toTopOf="parent" />
 
@@ -96,15 +97,88 @@
                     app:tabPaddingEnd="@dimen/_12sdp"
                     app:tabContentStart="0dp"
                     app:tabTextAppearance="@style/CustomTabTextAppearance"
-                    app:layout_scrollFlags="scroll|enterAlways" />
+                    app:layout_scrollFlags="scroll|enterAlways"
+                    android:clipToPadding="false" />
 
             </com.google.android.material.appbar.AppBarLayout>
 
-            <androidx.viewpager2.widget.ViewPager2
-                android:id="@+id/view_pager"
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rv_main_products"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 app:layout_behavior="@string/appbar_scrolling_view_behavior" />
+
+            <!-- Empty State -->
+            <LinearLayout
+                android:id="@+id/layout_empty_kasir"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:layout_width="@dimen/_100sdp"
+                    android:layout_height="@dimen/_100sdp"
+                    android:src="@drawable/ic_nav_kasir"
+                    app:tint="@color/light_40" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_16sdp"
+                    android:text="Belum ada produk"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_14ssp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:gravity="center"
+                    android:text="Klik tombol + di pojok kanan atas\nuntuk menambah menu baru."
+                    android:textColor="@color/light_20"
+                    android:textSize="@dimen/_11ssp" />
+            </LinearLayout>
+
+            <!-- Search Empty State -->
+            <LinearLayout
+                android:id="@+id/layout_search_empty"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:gravity="center"
+                android:orientation="vertical"
+                android:visibility="gone"
+                tools:visibility="visible">
+
+                <ImageView
+                    android:layout_width="@dimen/_100sdp"
+                    android:layout_height="@dimen/_100sdp"
+                    android:src="@android:drawable/ic_menu_search"
+                    app:tint="@color/light_40" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_16sdp"
+                    android:text="Menu tidak ditemukan"
+                    android:textColor="@color/black"
+                    android:textSize="@dimen/_14ssp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="@dimen/_4sdp"
+                    android:gravity="center"
+                    android:text="Coba gunakan kata kunci lain\natau periksa ejaan Anda."
+                    android:textColor="@color/light_20"
+                    android:textSize="@dimen/_11ssp" />
+            </LinearLayout>
 
         </androidx.coordinatorlayout.widget.CoordinatorLayout>
 

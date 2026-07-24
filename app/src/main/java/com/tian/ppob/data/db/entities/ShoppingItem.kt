@@ -2,10 +2,14 @@ package com.tian.ppob.data.db.entities
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 
 
-@Entity(tableName = "shopping_items")
+@Entity(
+    tableName = "shopping_items",
+    indices = [Index(value = ["item_name"], unique = true)]
+)
 data class ShoppingItem(
 
     @ColumnInfo(name = "item_name")

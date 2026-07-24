@@ -44,11 +44,11 @@ class HistoryFragment : Fragment() {
     private fun observeOrders() {
         viewModel.allOrders.observe(viewLifecycleOwner) { orders ->
             if (orders.isNullOrEmpty()) {
-                binding.tvEmpty.visibility = View.VISIBLE
+                binding.layoutEmptyHistory.visibility = View.VISIBLE
                 binding.rvHistory.visibility = View.GONE
                 updateSummary(emptyList())
             } else {
-                binding.tvEmpty.visibility = View.GONE
+                binding.layoutEmptyHistory.visibility = View.GONE
                 binding.rvHistory.visibility = View.VISIBLE
                 adapter.submitList(orders)
                 updateSummary(orders)

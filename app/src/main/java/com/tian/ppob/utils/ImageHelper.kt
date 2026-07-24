@@ -13,10 +13,14 @@ object ImageHelper {
         return Base64.encodeToString(b, Base64.DEFAULT)
     }
 
-    fun decodeImage(base64String : String): Bitmap{
-        val imageBytes = Base64.decode(base64String, Base64.DEFAULT)
-        val decodedImage = BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
-        return decodedImage
+    fun decodeImage(base64String : String): Bitmap? {
+        if (base64String.isEmpty()) return null
+        return try {
+            val imageBytes = Base64.decode(base64String, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(imageBytes, 0, imageBytes.size)
+        } catch (e: Exception) {
+            null
+        }
     }
 
 }

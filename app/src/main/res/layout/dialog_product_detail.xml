@@ -12,13 +12,31 @@
             android:layout_height="wrap_content"
             android:paddingBottom="@dimen/_16sdp">
 
-            <ImageView
-                android:id="@+id/img_product"
+            <FrameLayout
+                android:id="@+id/layout_image_container"
                 android:layout_width="match_parent"
                 android:layout_height="@dimen/_250sdp"
-                android:scaleType="centerCrop"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:src="@tools:sample/avatars" />
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/img_product"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop"
+                    tools:src="@tools:sample/avatars" />
+
+                <TextView
+                    android:id="@+id/tv_image_placeholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_60ssp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="L"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
             <ImageView
                 android:id="@+id/btn_close"
@@ -43,7 +61,7 @@
                 android:textStyle="bold"
                 app:layout_constraintEnd_toEndOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toBottomOf="@+id/img_product"
+                app:layout_constraintTop_toBottomOf="@+id/layout_image_container"
                 tools:text="Lobster Saus Padang" />
 
             <TextView

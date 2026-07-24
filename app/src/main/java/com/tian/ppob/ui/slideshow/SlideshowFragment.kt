@@ -12,11 +12,14 @@ import androidx.fragment.app.viewModels
 import com.github.mikephil.charting.data.*
 import com.github.mikephil.charting.formatter.IndexAxisValueFormatter
 import com.github.mikephil.charting.utils.ColorTemplate
+import com.tian.ppob.data.db.DailyRevenue
 import com.tian.ppob.data.db.PaymentStat
 import com.tian.ppob.data.db.TopProduct
 import com.tian.ppob.databinding.FragmentSlideshowBinding
 import com.tian.ppob.utils.toRupiah
 import dagger.hilt.android.AndroidEntryPoint
+import java.text.SimpleDateFormat
+import java.util.*
 
 @AndroidEntryPoint
 class SlideshowFragment : Fragment() {
@@ -38,12 +41,20 @@ class SlideshowFragment : Fragment() {
 
     private fun observeReportData() {
         viewModel.reportSummary.observe(viewLifecycleOwner) { summary ->
-            binding.tvRevenueToday.text = summary.totalRevenueToday.toInt().toRupiah()
-            binding.tvOrdersToday.text = summary.totalOrdersToday.toString()
-            binding.tvAvgTransaction.text = summary.avgTransactionValue.toInt().toRupiah()
-            
-            binding.tvRevenueMonth.text = summary.totalRevenueMonth.toInt().toRupiah()
-            binding.tvOrdersMonth.text = "${summary.totalOrdersMonth} Pesanan"
+            if (summary.totalOrdersMonth == 0) {
+                binding.layoutEmptyLaporan.visibility = View.VISIBLE
+                binding.nsvContent.visibility = View.GONE
+            } else {
+                binding.layoutEmptyLaporan.visibility = View.GONE
+                binding.nsvContent.visibility = View.VISIBLE
+                
+                binding.tvRevenueToday.text = summary.totalRevenueToday.toInt().toRupiah()
+                binding.tvOrdersToday.text = summary.totalOrdersToday.toString()
+                binding.tvAvgTransaction.text = summary.avgTransactionValue.toInt().toRupiah()
+                
+                binding.tvRevenueMonth.text = summary.totalRevenueMonth.toInt().toRupiah()
+                binding.tvOrdersMonth.text = "${summary.totalOrdersMonth} Pesanan"
+            }
         }
 
         viewModel.topProducts.observe(viewLifecycleOwner) { products ->
@@ -53,13 +64,46 @@ class SlideshowFragment : Fragment() {
         viewModel.paymentStats.observe(viewLifecycleOwner) { stats ->
             populatePaymentStats(stats)
         }
+
+        viewModel.dailyRevenue.observe(viewLifecycleOwner) { revenueList ->
+            populateRevenueChart(revenueList)
+        }
+    }
+
+    private fun populateRevenueChart(revenueList: List<DailyRevenue>) {
+        if (revenueList.isEmpty()) {
+            binding.lineChartRevenue.visibility = View.GONE
+            return
+        }
+        binding.lineChartRevenue.visibility = View.VISIBLE
+
+        val entries = revenueList.mapIndexed { index, data ->
+            Entry(index.toFloat(), data.revenue.toFloat())
+        }
+
+        val dataSet = LineDataSet(entries, "Pendapatan")
+        dataSet.color = ContextCompat.getColor(requireContext(), com.tian.ppob.R.color.primary_active)
+        dataSet.valueTextColor = ContextCompat.getColor(requireContext(), com.tian.ppob.R.color.black)
+        dataSet.setDrawFilled(true)
+        dataSet.fillColor = ContextCompat.getColor(requireContext(), com.tian.ppob.R.color.primary_active)
+        dataSet.mode = LineDataSet.Mode.CUBIC_BEZIER
+
+        val lineData = LineData(dataSet)
+        binding.lineChartRevenue.data = lineData
+
+        val sdf = SimpleDateFormat("dd/MM", Locale.getDefault())
+        binding.lineChartRevenue.xAxis.valueFormatter = IndexAxisValueFormatter(revenueList.map { 
+            sdf.format(Date(it.day))
+        })
+        binding.lineChartRevenue.xAxis.position = com.github.mikephil.charting.components.XAxis.XAxisPosition.BOTTOM
+        binding.lineChartRevenue.description.isEnabled = false
+        binding.lineChartRevenue.animateX(1000)
+        binding.lineChartRevenue.invalidate()
     }
 
     private fun populateTopProducts(products: List<TopProduct>) {
-        binding.layoutTopProducts.removeAllViews()
         if (products.isEmpty()) {
             binding.barChartProducts.visibility = View.GONE
-            addEmptyState(binding.layoutTopProducts, "Belum ada data produk")
             return
         }
         binding.barChartProducts.visibility = View.VISIBLE
@@ -79,18 +123,11 @@ class SlideshowFragment : Fragment() {
         binding.barChartProducts.description.isEnabled = false
         binding.barChartProducts.animateY(1000)
         binding.barChartProducts.invalidate()
-
-        products.forEach { product ->
-            val row = createRow(product.name, "${product.totalQty} terjual")
-            binding.layoutTopProducts.addView(row)
-        }
     }
 
     private fun populatePaymentStats(stats: List<PaymentStat>) {
-        binding.layoutPaymentStats.removeAllViews()
         if (stats.isEmpty()) {
             binding.pieChartPayment.visibility = View.GONE
-            addEmptyState(binding.layoutPaymentStats, "Belum ada data pembayaran")
             return
         }
         binding.pieChartPayment.visibility = View.VISIBLE
@@ -110,11 +147,6 @@ class SlideshowFragment : Fragment() {
         binding.pieChartPayment.centerText = "Metode"
         binding.pieChartPayment.animateXY(1000, 1000)
         binding.pieChartPayment.invalidate()
-
-        stats.forEach { stat ->
-            val row = createRow(stat.paymentMethod, "${stat.count} kali")
-            binding.layoutPaymentStats.addView(row)
-        }
     }
 
     private fun createRow(label: String, value: String): View {

@@ -18,6 +18,7 @@
     <color name="error_inactive">#FFEBED</color>
 
     <color name="warning">#D2A938</color>
+    <color name="warning_inactive">#FFF9E6</color>
 
     <color name="success_active">#00BD12</color>
     <color name="success_inactive">#D6FFDA</color>

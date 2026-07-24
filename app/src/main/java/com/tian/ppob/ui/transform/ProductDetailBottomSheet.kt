@@ -77,7 +77,21 @@ class ProductDetailBottomSheet : BottomSheetDialogFragment() {
         binding.tvDescription.text = item.description
         
         val bitmap = ImageHelper.decodeImage(item.image)
-        binding.imgProduct.setImageBitmap(bitmap)
+        if (bitmap != null) {
+            binding.imgProduct.visibility = View.VISIBLE
+            binding.tvImagePlaceholder.visibility = View.GONE
+            binding.imgProduct.setImageBitmap(bitmap)
+        } else {
+            binding.imgProduct.visibility = View.GONE
+            binding.tvImagePlaceholder.visibility = View.VISIBLE
+            
+            val firstLetter = if (item.name.isNotEmpty()) item.name.take(1).uppercase() else "?"
+            binding.tvImagePlaceholder.text = firstLetter
+            
+            val colors = listOf("#F44336", "#E91E63", "#9C27B0", "#673AB7", "#3F51B5", "#2196F3", "#03A9F4", "#00BCD4", "#009688", "#4CAF50", "#8BC34A", "#CDDC39", "#FFEB3B", "#FFC107", "#FF9800", "#FF5722")
+            val colorIndex = Math.abs(item.name.hashCode()) % colors.size
+            binding.tvImagePlaceholder.setBackgroundColor(android.graphics.Color.parseColor(colors[colorIndex]))
+        }
         
         updateQuantityUI()
     }

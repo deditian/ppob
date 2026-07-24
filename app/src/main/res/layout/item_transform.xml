@@ -5,10 +5,11 @@
     <androidx.cardview.widget.CardView
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/_5sdp"
+        android:layout_marginTop="@dimen/_2sdp"
         app:cardCornerRadius="8dp"
-        app:cardElevation="4dp"
-        android:layout_margin="5dp"
+        app:cardElevation="2dp"
+        android:layout_marginHorizontal="5dp"
+        android:layout_marginBottom="4dp"
         android:clickable="true"
         android:focusable="true"
         android:foreground="?attr/selectableItemBackground">
@@ -19,16 +20,35 @@
             android:layout_margin="@dimen/_5sdp">
 
 
-            <ImageView
-                android:id="@+id/img_picture_product"
+            <FrameLayout
+                android:id="@+id/layout_image_container"
                 android:layout_width="@dimen/item_transform_image_length"
                 android:layout_height="0dp"
-                android:contentDescription="@string/image_view_item_transform_content_description"
-                android:scaleType="centerCrop"
                 app:layout_constraintBottom_toBottomOf="parent"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent"
-                tools:src="@tools:sample/avatars" />
+                app:layout_constraintTop_toTopOf="parent">
+
+                <ImageView
+                    android:id="@+id/img_picture_product"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@string/image_view_item_transform_content_description"
+                    android:scaleType="centerCrop"
+                    tools:src="@tools:sample/avatars" />
+
+                <TextView
+                    android:id="@+id/tv_image_placeholder"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="@drawable/background_round"
+                    android:gravity="center"
+                    android:textColor="@color/white"
+                    android:textSize="@dimen/_16ssp"
+                    android:textStyle="bold"
+                    android:visibility="gone"
+                    tools:text="L"
+                    tools:visibility="visible" />
+            </FrameLayout>
 
 
             <TextView
@@ -41,8 +61,8 @@
                 android:layout_marginStart="@dimen/_5sdp"
                 android:textStyle="bold"
                 app:layout_constraintEnd_toStartOf="@+id/tv_price"
-                app:layout_constraintStart_toEndOf="@+id/img_picture_product"
-                app:layout_constraintTop_toTopOf="@+id/img_picture_product"
+                app:layout_constraintStart_toEndOf="@+id/layout_image_container"
+                app:layout_constraintTop_toTopOf="@+id/layout_image_container"
                 tools:text="Thissdcskdnsdfsdfsdfsdfjcksdncksjdcs  # xx" />
 
 

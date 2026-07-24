@@ -31,7 +31,7 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
             fragmentManager: FragmentManager,
             items: List<Pair<ShoppingItem, Int>>,
             initialNotes: Map<Int, String> = emptyMap(),
-            onProcess: (List<OrderItem>, String, Double, Double, Double, Double, Double) -> Unit
+            onProcess: (List<OrderItem>, String, String, Double, Double, Double, Double, Double) -> Unit
         ) {
             CheckoutBottomSheet().apply {
                 this.selectedItems = items
@@ -41,7 +41,7 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
         }
     }
 
-    private var onProcessCallback: ((List<OrderItem>, String, Double, Double, Double, Double, Double) -> Unit)? = null
+    private var onProcessCallback: ((List<OrderItem>, String, String, Double, Double, Double, Double, Double) -> Unit)? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         _binding = DialogCheckoutBinding.inflate(inflater, container, false)
@@ -56,35 +56,54 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
 
         binding.btnClose.setOnClickListener { dismiss() }
 
+        binding.rgType.setOnCheckedChangeListener { _, checkedId ->
+            val isDineIn = checkedId == binding.rbDineIn.id
+            binding.tvLabelTableInfo.visibility = if (isDineIn) View.VISIBLE else View.GONE
+            binding.tilTable.visibility = if (isDineIn) View.VISIBLE else View.GONE
+        }
+
         binding.btnProcessOrder.setOnClickListener {
-            val orderType = if (binding.rbDineIn.isChecked) "Dine In" else "Take Away"
-
-            val finalItems = selectedItems.map { (item, qty) ->
-                val note = itemNotes[item.id] ?: ""
-                OrderItem(item.name, qty, item.price, note)
+            val tableNo = binding.etTable.text.toString()
+            if (binding.rbDineIn.isChecked && tableNo.isEmpty()) {
+                binding.tilTable.error = "Meja wajib diisi untuk Dine In"
+                return@setOnClickListener
             }
+            
+            val (finalItems, orderType, sub, tax, fee, round, total) = prepareOrderData()
 
-            // Recalculate values to pass to Payment
-            var subtotal = 0.0
-            selectedItems.forEach { (item, qty) -> subtotal += item.price * qty }
-            val tax = subtotal * 0.10
-            val platformFee = 1000.0
-            val totalBeforeRounding = subtotal + tax + platformFee
-            val totalAfterRounding = kotlin.math.ceil(totalBeforeRounding / 100.0) * 100.0
-            val roundingAmount = totalAfterRounding - totalBeforeRounding
-
-            onProcessCallback?.invoke(
-                finalItems,
-                orderType,
-                subtotal,
-                tax,
-                platformFee,
-                roundingAmount,
-                totalAfterRounding
-            )
+            onProcessCallback?.invoke(finalItems, orderType, tableNo, sub, tax, fee, round, total)
             dismiss()
         }
     }
+
+    private fun prepareOrderData(): OrderContext {
+        val orderType = if (binding.rbDineIn.isChecked) "Dine In" else "Take Away"
+
+        val finalItems = selectedItems.map { (item, qty) ->
+            val note = itemNotes[item.id] ?: ""
+            OrderItem(item.name, qty, item.price, note)
+        }
+
+        var subtotal = 0.0
+        selectedItems.forEach { (item, qty) -> subtotal += item.price * qty }
+        val tax = subtotal * 0.10
+        val platformFee = 1000.0
+        val totalBeforeRounding = subtotal + tax + platformFee
+        val totalAfterRounding = kotlin.math.ceil(totalBeforeRounding / 100.0) * 100.0
+        val roundingAmount = totalAfterRounding - totalBeforeRounding
+
+        return OrderContext(finalItems, orderType, subtotal, tax, platformFee, roundingAmount, totalAfterRounding)
+    }
+
+    data class OrderContext(
+        val items: List<OrderItem>,
+        val type: String,
+        val subtotal: Double,
+        val tax: Double,
+        val platformFee: Double,
+        val rounding: Double,
+        val total: Double
+    )
 
     private fun calculateTotal() {
         var subtotal = 0.0
@@ -155,7 +174,23 @@ class CheckoutBottomSheet : BottomSheetDialogFragment() {
             holder.binding.tvItemTotalPrice.text = itemTotal.toInt().toRupiah()
             
             val bitmap = ImageHelper.decodeImage(item.image)
-            holder.binding.imgPictureProduct.setImageBitmap(bitmap)
+            if (bitmap != null) {
+                holder.binding.imgPictureProduct.visibility = View.VISIBLE
+                holder.binding.tvImagePlaceholder.visibility = View.GONE
+                holder.binding.imgPictureProduct.setImageBitmap(bitmap)
+            } else {
+                holder.binding.imgPictureProduct.visibility = View.GONE
+                holder.binding.tvImagePlaceholder.visibility = View.VISIBLE
+                
+                val firstLetter = if (item.name.isNotEmpty()) item.name.take(1).uppercase() else "?"
+                holder.binding.tvImagePlaceholder.text = firstLetter
+                
+                val colors = listOf("#F44336", "#E91E63", "#9C27B0", "#673AB7", "#3F51B5", "#2196F3", "#03A9F4", "#00BCD4", "#009688", "#4CAF50", "#8BC34A", "#CDDC39", "#FFEB3B", "#FFC107", "#FF9800", "#FF5722")
+                val colorIndex = Math.abs(item.name.hashCode()) % colors.size
+                holder.binding.tvImagePlaceholder.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                    android.graphics.Color.parseColor(colors[colorIndex])
+                )
+            }
 
             // Pre-fill note if exists
             holder.binding.etItemNote.setText(itemNotes[item.id] ?: "")

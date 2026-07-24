@@ -29,7 +29,8 @@ class AppModule {
             app ,
             ShoppingDatabase::class.java ,
             "ShoppingDatabase.db"
-        ).build()
+        ).fallbackToDestructiveMigration()
+            .build()
     }
 
     @Provides

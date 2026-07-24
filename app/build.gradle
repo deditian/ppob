@@ -38,6 +38,15 @@ android {
         viewBinding true
         dataBinding true
     }
+
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+            excludes += "META-INF/DEPENDENCIES"
+            excludes += "META-INF/LICENSE*"
+            excludes += "META-INF/NOTICE*"
+        }
+    }
 }
 
 dependencies {
@@ -52,6 +61,7 @@ dependencies {
     implementation libs.androidx.navigation.fragment.ktx
     implementation libs.androidx.navigation.ui.ktx
     implementation libs.poi
+    implementation libs.poi.ooxml
     implementation libs.stax.api
     testImplementation libs.junit
     androidTestImplementation libs.androidx.junit
@@ -76,4 +86,6 @@ dependencies {
 
     implementation libs.androidx.preference.ktx
     implementation libs.mp.android.chart
+    implementation libs.log4j.api
+    implementation libs.log4j.core
 }

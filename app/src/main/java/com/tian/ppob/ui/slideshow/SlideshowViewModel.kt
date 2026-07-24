@@ -17,6 +17,10 @@ class SlideshowViewModel @Inject constructor(
     val topProducts = repository.getTopProducts()
     val paymentStats = repository.getPaymentStats()
 
+    val dailyRevenue = repository.getDailyRevenue(
+        System.currentTimeMillis() - (7 * 24 * 60 * 60 * 1000) // Last 7 days
+    )
+
     val reportSummary: LiveData<ReportSummary> = allOrders.map { orders ->
         val calendar = Calendar.getInstance()
         val today = calendar.get(Calendar.DAY_OF_YEAR)

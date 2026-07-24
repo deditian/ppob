@@ -72,7 +72,7 @@ class ProductListFragment : Fragment() {
                 } else {
                     response.data.filter { it.category == category }
                 }
-                adapter.submitList(filteredList.reversed())
+                adapter.submitList(filteredList.reversed().map { TransformListItem.Item(it) })
             }
         }
 

@@ -22,6 +22,7 @@ sspAndroid = "1.0.6"
 poi = "5.4.0"
 staxApi = "1.0-2"
 mpAndroidChart = "3.1.0"
+log4j = "2.26.1"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -47,8 +48,11 @@ androidx-navigation-ui-ktx = { group = "androidx.navigation", name = "navigation
 sdp-android = { module = "com.intuit.sdp:sdp-android", version.ref = "sdpAndroid" }
 ssp-android = { module = "com.intuit.ssp:ssp-android", version.ref = "sspAndroid" }
 poi = { group = "org.apache.poi", name = "poi", version.ref = "poi" }
+poi-ooxml = { group = "org.apache.poi", name = "poi-ooxml", version.ref = "poi" }
 stax-api = { group = "javax.xml.stream", name = "stax-api", version.ref = "staxApi" }
 mp-android-chart = { module = "com.github.PhilJay:MPAndroidChart", version.ref = "mpAndroidChart" }
+log4j-api = { group = "org.apache.logging.log4j", name = "log4j-api", version.ref = "log4j" }
+log4j-core = { group = "org.apache.logging.log4j", name = "log4j-core", version.ref = "log4j" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

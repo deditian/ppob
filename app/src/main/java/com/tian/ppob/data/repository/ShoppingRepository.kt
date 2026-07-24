@@ -7,6 +7,7 @@ import com.tian.ppob.data.db.ShoppingDao
 import com.tian.ppob.data.db.entities.OrderEntity
 import com.tian.ppob.data.db.entities.OrderItemEntity
 import com.tian.ppob.data.db.entities.ShoppingItem
+import com.tian.ppob.data.db.entities.TableEntity
 import com.tian.ppob.model.Resource
 import com.tian.ppob.model.dataResource
 import kotlinx.coroutines.CoroutineScope
@@ -35,6 +36,8 @@ class ShoppingRepository @Inject constructor(
 
          return data
     }
+
+    suspend fun insertAll(items: List<ShoppingItem>) = shoppingDao.insertAll(items)
 
     fun checkInsertName(nameProduct: String) : LiveData<Resource<ShoppingItem>> {
         val data = MediatorLiveData<Resource<ShoppingItem>>()
@@ -69,6 +72,10 @@ class ShoppingRepository @Inject constructor(
     suspend fun saveOrder(order: OrderEntity, items: List<OrderItemEntity>) {
         shoppingDao.insertOrder(order)
         shoppingDao.insertOrderItems(items)
+        // Kurangi stok setiap item
+        items.forEach { item ->
+            shoppingDao.reduceStock(item.name, item.qty)
+        }
     }
 
     fun getAllOrders() = shoppingDao.getAllOrders()
@@ -78,5 +85,17 @@ class ShoppingRepository @Inject constructor(
     fun getTopProducts() = shoppingDao.getTopProducts()
     
     fun getPaymentStats() = shoppingDao.getPaymentStats()
+
+    fun getAllTables() = shoppingDao.getAllTables()
+
+    suspend fun getTablesCount() = shoppingDao.getTablesCount()
+
+    suspend fun insertTables(tables: List<TableEntity>) = shoppingDao.insertTables(tables)
+
+    suspend fun updateTable(table: TableEntity) = shoppingDao.updateTable(table)
+
+    suspend fun getTableByNumber(number: String) = shoppingDao.getTableByNumber(number)
+
+    fun getDailyRevenue(since: Long) = shoppingDao.getDailyRevenue(since)
 }
 

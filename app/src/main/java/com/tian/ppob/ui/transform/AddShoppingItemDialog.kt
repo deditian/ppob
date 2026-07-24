@@ -11,6 +11,7 @@ import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.widget.doOnTextChanged
 import androidx.fragment.app.FragmentManager
+import androidx.fragment.app.viewModels
 import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import com.tian.ppob.R
@@ -18,9 +19,18 @@ import com.tian.ppob.data.db.entities.ShoppingItem
 import com.tian.ppob.databinding.DialogAddShoppingItemBinding
 import com.tian.ppob.utils.ImageHelper
 import com.tian.ppob.utils.showToast
+import dagger.hilt.android.AndroidEntryPoint
+import org.apache.poi.ss.usermodel.WorkbookFactory
+import java.io.InputStream
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 
+@AndroidEntryPoint
 class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
 
+    private val viewModel: TransformViewModel by viewModels({ requireParentFragment() })
     var onCallback : onCallbackAddShopping? = null
     var imageBase64 : String? = null
     companion object {
@@ -55,23 +65,20 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
     val newPhotoPiker = registerForActivityResult(ActivityResultContracts.GetContent()){ uri ->
         uri?.let {
             binding.imgPictureProduct.setImageURI(uri)
+            binding.layoutImagePlaceholder.visibility = View.GONE
 
             val inputStream = context?.contentResolver?.openInputStream(uri)
             val image = BitmapFactory.decodeStream(inputStream)
             imageBase64 = ImageHelper.encodeImage(image)
-        } ?: run {
-
-         }
+        }
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
-//        arguments?.getParcelable("CustomerInfo")
-//        arguments?.getParcelable("NominalTopUp")
 
         setupCategorySpinner()
 
-        binding.imgPictureProduct.setOnClickListener { newPhotoPiker.launch("image/*") }
+        binding.cardImagePicker.setOnClickListener { newPhotoPiker.launch("image/*") }
 
         binding.tiProductName.editText?.doOnTextChanged { _, _, _, _ ->
             val count = binding.tiProductName.editText!!.text.length
@@ -98,14 +105,122 @@ class AddShoppingItemBottomSheet : BottomSheetDialogFragment() {
         }
 
         binding.tvAdd.setOnClickListener { validateAddProduct() }
-
         binding.close.setOnClickListener { dismiss() }
+        binding.btnBulkAdd.setOnClickListener { 
+            excelPicker.launch(arrayOf(
+                "application/vnd.ms-excel", 
+                "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                "application/octet-stream"
+            ))
+        }
+    }
 
-        binding.btnBulkAdd.setOnClickListener { }
+    private val excelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        uri?.let {
+            lifecycleScope.launch(Dispatchers.IO) {
+                try {
+                    val inputStream = requireContext().contentResolver.openInputStream(uri)
+                    if (inputStream != null) {
+                        val bufferedInputStream = java.io.BufferedInputStream(inputStream)
+                        parseExcelFile(bufferedInputStream)
+                    }
+                } catch (e: Exception) {
+                    withContext(Dispatchers.Main) {
+                        context?.showToast("Gagal membuka file")
+                    }
+                }
+            }
+        }
+    }
 
+    private suspend fun parseExcelFile(inputStream: InputStream) {
+        withContext(Dispatchers.Main) {
+            binding.layoutLoading.visibility = View.VISIBLE
+            binding.progressBar.isIndeterminate = false
+            binding.tvProgressText.text = "Menganalisis file..."
+        }
 
+        try {
+            val workbook = WorkbookFactory.create(inputStream)
+            val sheet = workbook.getSheetAt(0)
+            val productList = mutableListOf<ShoppingItem>()
+            val totalRows = sheet.lastRowNum
 
+            for (i in 1..totalRows) {
+                val row = sheet.getRow(i) ?: continue
+                
+                // Update Progress
+                val progress = ((i.toFloat() / totalRows.toFloat()) * 100).toInt()
+                withContext(Dispatchers.Main) {
+                    binding.progressBar.progress = progress
+                    binding.tvProgressPercentage.text = "$progress%"
+                }
 
+                // Fungsi pembantu untuk mengambil data teks secara aman dari tipe sel apapun
+                val name = try { 
+                    val cell = row.getCell(0)
+                    if (cell?.cellType == org.apache.poi.ss.usermodel.CellType.NUMERIC) 
+                        cell.numericCellValue.toLong().toString() 
+                    else cell?.toString() ?: ""
+                } catch (e: Exception) { "" }
+
+                val category = row.getCell(1)?.toString() ?: "Lainnya"
+
+                // Fungsi pembantu untuk mengambil angka secara aman
+                val price = try {
+                    val cell = row.getCell(2)
+                    when (cell?.cellType) {
+                        org.apache.poi.ss.usermodel.CellType.NUMERIC -> cell.numericCellValue
+                        org.apache.poi.ss.usermodel.CellType.STRING -> cell.stringCellValue.toDoubleOrNull() ?: 0.0
+                        else -> 0.0
+                    }
+                } catch (e: Exception) { 0.0 }
+
+                val qty = try {
+                    val cell = row.getCell(3)
+                    when (cell?.cellType) {
+                        org.apache.poi.ss.usermodel.CellType.NUMERIC -> cell.numericCellValue.toInt()
+                        org.apache.poi.ss.usermodel.CellType.STRING -> cell.stringCellValue.toIntOrNull() ?: 0
+                        else -> 0
+                    }
+                } catch (e: Exception) { 0 }
+
+                val desc = row.getCell(4)?.toString() ?: ""
+
+                if (name.isNotEmpty()) {
+                    productList.add(
+                        ShoppingItem(
+                            name = name,
+                            price = price,
+                            image = "", 
+                            description = desc,
+                            quantity = qty,
+                            category = category
+                        )
+                    )
+                }
+            }
+
+            inputStream.close() 
+
+            withContext(Dispatchers.Main) {
+                if (productList.isNotEmpty()) {
+                    binding.tvProgressText.text = "Menyimpan ke database..."
+                    viewModel.insertAll(productList)
+                    context?.showToast("Berhasil mengimpor ${productList.size} produk!")
+                    dismiss()
+                } else {
+                    binding.layoutLoading.visibility = View.GONE
+                    context?.showToast("Format file tidak sesuai atau data kosong")
+                }
+            }
+        } catch (e: Exception) {
+            e.printStackTrace()
+            withContext(Dispatchers.Main) {
+                binding.layoutLoading.visibility = View.GONE
+                context?.showToast("Gagal membaca file: Pastikan format .xlsx benar")
+            }
+        }
     }
 
     private fun setupCategorySpinner() {

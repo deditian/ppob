@@ -18,7 +18,8 @@ data class OrderEntity(
     val rounding: Double,
     val total: Double,
     val cashReceived: Double = 0.0,
-    val changeAmount: Double = 0.0
+    val changeAmount: Double = 0.0,
+    val isPaid: Boolean = true // Default true for direct payments
 )
 
 @Entity(tableName = "order_items")

@@ -9,6 +9,10 @@
             android:icon="@drawable/ic_nav_kasir"
             android:title="@string/menu_transform" />
         <item
+            android:id="@+id/nav_tables"
+            android:icon="@drawable/ic_nav_meja"
+            android:title="@string/menu_tables" />
+        <item
             android:id="@+id/nav_reflow"
             android:icon="@drawable/ic_nav_riwayat"
             android:title="@string/menu_reflow" />

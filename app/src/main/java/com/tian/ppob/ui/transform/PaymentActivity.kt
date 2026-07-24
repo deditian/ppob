@@ -73,6 +73,10 @@ class PaymentActivity : AppCompatActivity() {
     private fun loadIntentData() {
         orderItems = intent.getParcelableArrayListExtra<OrderItem>(EXTRA_ITEMS) ?: emptyList()
         orderType = intent.getStringExtra(EXTRA_ORDER_TYPE) ?: ""
+        val tableNo = intent.getStringExtra("extra_table_no") ?: ""
+        if (tableNo.isNotEmpty()) {
+            binding.etTable.setText(tableNo)
+        }
         subtotal = intent.getDoubleExtra(EXTRA_SUBTOTAL, 0.0)
         tax = intent.getDoubleExtra(EXTRA_TAX, 0.0)
         platformFee = intent.getDoubleExtra(EXTRA_PLATFORM_FEE, 0.0)
@@ -84,6 +88,12 @@ class PaymentActivity : AppCompatActivity() {
         binding.tvTotalPrice.text = total.toInt().toRupiah()
         binding.btnBack.setOnClickListener { finish() }
 
+        // Hide table number if Take Away
+        if (orderType == "Take Away") {
+            binding.labelTable.visibility = android.view.View.GONE
+            binding.tilTable.visibility = android.view.View.GONE
+        }
+
         binding.btnPay.setOnClickListener {
             val phone = binding.etPhone.text.toString()
             val email = binding.etEmail.text.toString()
@@ -93,7 +103,7 @@ class PaymentActivity : AppCompatActivity() {
                 binding.tilPhone.error = "Nomor telepon tidak boleh kosong"
                 return@setOnClickListener
             }
-            if (tableNo.isEmpty()) {
+            if (orderType == "Dine In" && tableNo.isEmpty()) {
                 binding.tilTable.error = "Nomor meja tidak boleh kosong"
                 return@setOnClickListener
             }
@@ -186,6 +196,8 @@ class PaymentActivity : AppCompatActivity() {
         }
 
         viewModel.saveOrder(orderEntity, itemEntities)
+        // Tandai meja sebagai TERISI (Merah) setelah pembayaran berhasil
+        viewModel.updateTableStatus(orderData.tableNo, "OCCUPIED", orderId)
 
         setResult(RESULT_OK)
         ReceiptBottomSheet.show(supportFragmentManager, orderData)
